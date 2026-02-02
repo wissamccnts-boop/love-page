@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Question for Sireen</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            padding: 80px 150px;
+            min-width: 600px;
+            min-height: 450px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: #e91e63;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(233, 30, 99, 0.2);
+        }
+
+        .question {
+            font-size: 1.8rem;
+            color: #333;
+            margin-bottom: 40px;
+        }
+
+        .heart-emoji {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .buttons-container {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            min-height: 80px;
+            align-items: center;
+            position: relative;
+        }
+
+        .btn {
+            padding: 18px 50px;
+            font-size: 1.4rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .btn-yes {
+            background: linear-gradient(45deg, #e91e63, #f06292);
+            color: white;
+            box-shadow: 0 8px 25px rgba(233, 30, 99, 0.4);
+        }
+
+        .btn-yes:hover {
+            transform: scale(1.3);
+            box-shadow: 0 15px 40px rgba(233, 30, 99, 0.6);
+        }
+
+        .btn-no {
+            background: linear-gradient(45deg, #9e9e9e, #757575);
+            color: white;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            position: relative;
+            transition: transform 0s ease-out;
+        }
+
+        .success-message {
+            display: none;
+            animation: celebrate 0.5s ease-out;
+        }
+
+        .success-gif {
+            width: 200px;
+            height: auto;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .success-message h2 {
+            font-size: 4rem;
+            color: #e91e63;
+            margin-bottom: 20px;
+        }
+
+        .success-message p {
+            font-size: 1.5rem;
+            color: #666;
+        }
+
+        .success-hearts {
+            font-size: 3rem;
+            margin-top: 20px;
+            animation: float 2s ease-in-out infinite;
+        }
+
+        .question-gif {
+            width: 180px;
+            height: auto;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .popup-gif {
+            width: 150px;
+            height: auto;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        @keyframes celebrate {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* Floating hearts background */
+        .floating-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .floating-heart {
+            position: absolute;
+            font-size: 2rem;
+            animation: floatUp 6s linear infinite;
+            opacity: 0.7;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.7;
+            }
+            90% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .disappointed-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.98);
+            padding: 40px 60px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            z-index: 100;
+            text-align: center;
+            animation: popIn 0.4s ease-out;
+        }
+
+        .disappointed-message h3 {
+            font-size: 1.8rem;
+            color: #e91e63;
+            margin-bottom: 15px;
+        }
+
+        .disappointed-message p {
+            font-size: 1.2rem;
+            color: #666;
+        }
+
+        .better-message {
+            position: absolute;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(45deg, #e91e63, #f06292);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            white-space: nowrap;
+            animation: popIn 0.4s ease-out;
+            box-shadow: 0 8px 25px rgba(233, 30, 99, 0.4);
+        }
+
+        @keyframes popIn {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+            70% { transform: translate(-50%, -50%) scale(1.1); }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-10px); }
+            40% { transform: translateX(10px); }
+            60% { transform: translateX(-10px); }
+            80% { transform: translateX(10px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-hearts" id="floatingHearts"></div>
+
+    <div class="container">
+        <div class="heart-emoji">💕</div>
+        <h1>Dear Sireen</h1>
+
+        <div id="questionSection">
+            <img src="wondering.gif" alt="Wondering" class="question-gif">
+            <p class="question">Do you love me? 💗</p>
+            <div class="buttons-container">
+                <button class="btn btn-yes" id="yesBtn" onclick="showSuccess()">Yes</button>
+                <button class="btn btn-no" id="noBtn">No</button>
+            </div>
+        </div>
+
+        <div class="success-message" id="successMessage">
+            <img src="kiss.gif" alt="Kiss" class="success-gif">
+            <h2>Yay! 🎉</h2>
+            <p>I knew it! I love you too! 💕</p>
+            <div class="success-hearts">💖 💝 💗 💓 💞</div>
+        </div>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const container = document.querySelector('.container');
+
+        // Track how many times cursor got close to No button
+        let noButtonAttempts = 0;
+        const maxAttempts = 50; // After this many attempts, convert to Yes
+        let isConverting = false; // Prevent multiple conversions
+
+        // Make the No button run away BEFORE cursor touches it
+        let noBtnCurrentX = 0;
+        let noBtnCurrentY = 0;
+        const escapeDistance = 150; // Button escapes when cursor is this close
+
+        document.addEventListener('mousemove', (e) => {
+            if (isConverting) return; // Don't do anything while converting
+
+            const btnRect = noBtn.getBoundingClientRect();
+            const btnCenterX = btnRect.left + btnRect.width / 2;
+            const btnCenterY = btnRect.top + btnRect.height / 2;
+
+            const distanceToNo = Math.sqrt(
+                Math.pow(e.clientX - btnCenterX, 2) +
+                Math.pow(e.clientY - btnCenterY, 2)
+            );
+
+            // If cursor gets too close, make the button escape!
+            if (distanceToNo < escapeDistance) {
+                noButtonAttempts++;
+
+                // After enough attempts, convert No to Yes!
+                if (noButtonAttempts >= maxAttempts) {
+                    convertNoToYes();
+                } else {
+                    moveNoButtonAway(e.clientX, e.clientY);
+                }
+            }
+        });
+
+        noBtn.addEventListener('touchstart', (e) => {
+            if (isConverting) return;
+            noButtonAttempts++;
+            if (noButtonAttempts >= maxAttempts) {
+                convertNoToYes();
+            } else {
+                moveNoButtonAway(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        });
+
+        function convertNoToYes() {
+            isConverting = true; // Prevent multiple conversions
+
+            // First show disappointed message with wondering gif
+            const disappointedDiv = document.createElement('div');
+            disappointedDiv.className = 'disappointed-message';
+            disappointedDiv.innerHTML = `
+                <img src="wondering.gif" alt="Wondering" class="popup-gif">
+                <h3>Why are you trying to press No? 😤</h3>
+                <p>hofffffffffffff</p>
+            `;
+            container.appendChild(disappointedDiv);
+
+            // Shake the container
+            container.style.animation = 'shake 0.5s ease';
+
+            // After 2 seconds, remove message and show "this is better" popup
+            setTimeout(() => {
+                disappointedDiv.remove();
+                container.style.animation = '';
+
+                // Convert No to Yes
+                noBtn.textContent = 'Yes';
+                noBtn.classList.remove('btn-no');
+                noBtn.classList.add('btn-yes');
+                noBtn.style.transition = 'all 0.3s ease';
+                noBtn.style.transform = 'translate(0, 0) scale(1)';
+                noBtnCurrentX = 0;
+                noBtnCurrentY = 0;
+                noBtn.onclick = showSuccess;
+
+                // Show "this is better!" as a popup in the center
+                const betterPopup = document.createElement('div');
+                betterPopup.className = 'disappointed-message';
+                betterPopup.innerHTML = `
+                    <h3>This is better! 💕</h3>
+                    <p>Now press Yes!</p>
+                `;
+                container.appendChild(betterPopup);
+
+                // Remove the popup after 2 seconds
+                setTimeout(() => {
+                    betterPopup.remove();
+                }, 2000);
+            }, 2000);
+        }
+
+        function moveNoButtonAway(cursorX, cursorY) {
+            const btnRect = noBtn.getBoundingClientRect();
+            const containerRect = container.getBoundingClientRect();
+            const btnCenterX = btnRect.left + btnRect.width / 2;
+            const btnCenterY = btnRect.top + btnRect.height / 2;
+
+            // Get the button's original position in the container
+            const buttonsContainer = document.querySelector('.buttons-container');
+            const buttonsRect = buttonsContainer.getBoundingClientRect();
+
+            // Calculate direction away from cursor
+            let angleAway = Math.atan2(btnCenterY - cursorY, btnCenterX - cursorX);
+
+            // Add some randomness to make it unpredictable
+            angleAway += (Math.random() - 0.5) * 0.8;
+
+            // Jump distance - smaller to stay in bounds
+            const jumpDistance = 60 + Math.random() * 40;
+
+            // Calculate new position
+            let newX = noBtnCurrentX + Math.cos(angleAway) * jumpDistance;
+            let newY = noBtnCurrentY + Math.sin(angleAway) * jumpDistance;
+
+            // Calculate bounds relative to button's original position
+            // Button starts at center of buttons-container, so calculate max movement from there
+            const btnOriginalCenterY = buttonsRect.top + buttonsRect.height / 2;
+
+            // Max horizontal movement
+            const maxX = 150;
+
+            // Max vertical movement - limit more strictly, especially downward
+            const maxYUp = 120;  // Can go up this much
+            const maxYDown = 60; // Can only go down this much (less room at bottom)
+
+            // Hard clamp to bounds - never go outside
+            newX = Math.max(-maxX, Math.min(maxX, newX));
+            newY = Math.max(-maxYUp, Math.min(maxYDown, newY));
+
+            noBtnCurrentX = newX;
+            noBtnCurrentY = newY;
+
+            noBtn.style.transform = `translate(${newX}px, ${newY}px)`;
+        }
+
+        // Make Yes button scale on mouse move
+        document.addEventListener('mousemove', (e) => {
+            const btnRect = yesBtn.getBoundingClientRect();
+            const btnCenterX = btnRect.left + btnRect.width / 2;
+            const btnCenterY = btnRect.top + btnRect.height / 2;
+
+            const distance = Math.sqrt(
+                Math.pow(e.clientX - btnCenterX, 2) +
+                Math.pow(e.clientY - btnCenterY, 2)
+            );
+
+            // Scale based on distance (closer = bigger)
+            const maxDistance = 300;
+            const minScale = 1;
+            const maxScale = 1.4;
+
+            if (distance < maxDistance) {
+                const scale = maxScale - ((distance / maxDistance) * (maxScale - minScale));
+                yesBtn.style.transform = `scale(${scale})`;
+            } else {
+                yesBtn.style.transform = 'scale(1)';
+            }
+        });
+
+        function showSuccess() {
+            document.getElementById('questionSection').style.display = 'none';
+            document.querySelector('.heart-emoji').style.display = 'none';
+            document.querySelector('h1').style.display = 'none';
+            const successMsg = document.getElementById('successMessage');
+            successMsg.style.display = 'block';
+
+            // Add extra celebration hearts
+            createCelebrationHearts();
+        }
+
+        // Create floating background hearts
+        function createFloatingHearts() {
+            const heartsContainer = document.getElementById('floatingHearts');
+            const hearts = ['💕', '💖', '💗', '💓', '💝', '💞', '❤️', '🩷'];
+
+            for (let i = 0; i < 20; i++) {
+                const heart = document.createElement('span');
+                heart.className = 'floating-heart';
+                heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDuration = (4 + Math.random() * 4) + 's';
+                heart.style.animationDelay = Math.random() * 6 + 's';
+                heart.style.fontSize = (1 + Math.random() * 2) + 'rem';
+                heartsContainer.appendChild(heart);
+            }
+        }
+
+        function createCelebrationHearts() {
+            const heartsContainer = document.getElementById('floatingHearts');
+            const hearts = ['💕', '💖', '💗', '💓', '💝', '💞', '❤️', '🩷', '🎉', '✨'];
+
+            for (let i = 0; i < 30; i++) {
+                const heart = document.createElement('span');
+                heart.className = 'floating-heart';
+                heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDuration = (2 + Math.random() * 3) + 's';
+                heart.style.animationDelay = Math.random() * 2 + 's';
+                heart.style.fontSize = (1.5 + Math.random() * 2.5) + 'rem';
+                heartsContainer.appendChild(heart);
+            }
+        }
+
+        // Initialize floating hearts
+        createFloatingHearts();
+    </script>
+</body>
+</html>
